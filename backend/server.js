@@ -340,6 +340,22 @@ async function initializeDatabase() {
   `);
 
   await pool.query(`
+    CREATE TABLE IF NOT EXISTS drivers (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      phone TEXT NOT NULL UNIQUE,
+      vehicle TEXT NOT NULL,
+      plate TEXT NOT NULL,
+      "passwordHash" TEXT NOT NULL,
+      status TEXT NOT NULL DEFAULT 'Offline',
+      active BOOLEAN NOT NULL DEFAULT TRUE,
+      lat NUMERIC,
+      lng NUMERIC,
+      "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+    )
+  `);
+
+  await pool.query(`
     CREATE TABLE IF NOT EXISTS driver_offers (
       id BIGSERIAL PRIMARY KEY,
       "bookingId" TEXT NOT NULL REFERENCES bookings(id) ON DELETE CASCADE,
@@ -360,22 +376,6 @@ async function initializeDatabase() {
   await pool.query(`
     CREATE INDEX IF NOT EXISTS idx_driver_offers_booking_status
     ON driver_offers ("bookingId", status)
-  `);
-
-  await pool.query(`
-    CREATE TABLE IF NOT EXISTS drivers (
-      id TEXT PRIMARY KEY,
-      name TEXT NOT NULL,
-      phone TEXT NOT NULL UNIQUE,
-      vehicle TEXT NOT NULL,
-      plate TEXT NOT NULL,
-      "passwordHash" TEXT NOT NULL,
-      status TEXT NOT NULL DEFAULT 'Offline',
-      active BOOLEAN NOT NULL DEFAULT TRUE,
-      lat NUMERIC,
-      lng NUMERIC,
-      "createdAt" TIMESTAMP WITH TIME ZONE DEFAULT NOW()
-    )
   `);
 
   console.log("MEI Velocity database ready.");
